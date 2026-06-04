@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Capital Assessment Tool</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+:root {
+  --primary: #1a237e;
+  --primary-light: #3949ab;
+  --accent: #ff6f00;
+  --accent-light: #ffa726;
+  --bg: #f5f5f5;
+  --card: #ffffff;
+  --text: #212121;
+  --text-light: #616161;
+  --success: #2e7d32;
+  --danger: #c62828;
+  --neutral-color: #78909c;
+  --positive-color: #2e7d32;
+  --negative-color: #c62828;
+  --border: #e0e0e0;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(26,35,126,0.3);
+}
+
+header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+header p { opacity: 0.9; max-width: 700px; margin: 0 auto; font-size: 0.95rem; }
+
+.app-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--border);
+  background: var(--card);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  color: var(--text-light);
+}
+
+.tab-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+.tab-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.5rem;
+}
+
+.card h2 {
+  color: var(--primary);
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+.form-group label { font-weight: 600; font-size: 0.85rem; color: var(--text-light); }
+
+.form-group input, .form-group select {
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: var(--primary-light);
+}
+
+.btn {
+  padding: 0.7rem 1.4rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: var(--accent-light); transform: translateY(-1px); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { opacity: 0.85; }
+.btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+
+.contact-list { margin-top: 1rem; }
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  transition: background 0.2s;
+}
+
+.contact-item:hover { background: #f8f9fa; }
+
+.contact-info { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+.domain-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+}
+
+.domain-family { background: #e91e63; }
+.domain-work { background: #1565c0; }
+.domain-education { background: #6a1b9a; }
+.domain-community { background: #2e7d32; }
+.domain-hobbies { background: #e65100; }
+
+.strength-badge, .valence-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.strength-1 { background: #e3f2fd; color: #1565c0; }
+.strength-2 { background: #bbdefb; color: #0d47a1; }
+.strength-3 { background: #90caf9; color: #0d47a1; }
+.strength-4 { background: #42a5f5; color: white; }
+.strength-5 { background: #1565c0; color: white; }
+
+.valence-positive { background: #e8f5e9; color: var(--positive-color); }
+.valence-neutral { background: #eceff1; color: var(--neutral-color); }
+.valence-negative { background: #ffebee; color: var(--negative-color); }
+
+.connection-section { margin-top: 1.5rem; }
+
+.connection-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.connection-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  background: #f3e5f5;
+  border-radius: 8px;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+}
+
+/* Network Graph */
+#network-graph {
+  width: 100%;
+  height: 600px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: #fafafa;
+  position: relative;
+}
+
+#network-graph svg { width: 100%; height: 100%; }
+
+.node-label {
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.tooltip {
+  position: absolute;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  font-size: 0.8rem;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  z-index: 100;
+  max-width: 250px;
+}
+
+/* Metrics */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.metric-card {
+  background: linear-gradient(135deg, #f5f5f5, #ffffff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  text-align: center;
+}
+
+.metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.metric-label {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin-top: 0.3rem;
+}
+
+.metric-desc {
+  font-size: 0.7rem;
+  color: var(--text-light);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* Reflection */
+.reflection-list { list-style: none; }
+.reflection-list li {
+  padding: 1rem;
+  border-left: 4px solid var(--accent);
+  background: #fff8e1;
+  margin-bottom: 0.8rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+}
+
+.reflection-list li::before {
+  content: "💡 ";
+}
+
+/* Confirm dialog */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 2rem;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+}
+
+.modal h3 { margin-bottom: 1rem; color: var(--danger); }
+.modal p { margin-bottom: 1.5rem; color: var(--text-light); }
+.modal-actions { display: flex; gap: 1rem; justify-content: center; }
+
+/* Domain composition bar */
+.domain-bar {
+  display: flex;
+  height: 30px;
+  border-radius: 15px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.domain-bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: white;
+  transition: flex 0.3s;
+}
+
+.insights-list { list-style: none; margin-top: 1rem; }
+.insights-list li {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.insights-list li.insight-good { border-left: 4px solid var(--success); }
+.insights-list li.insight-warn { border-left: 4px solid var(--accent); }
+.insights-list li.insight-info { border-left: 4px solid var(--primary-light); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-light);
+}
+
+.empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+/* Data management */
+.data-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .app-container { padding: 1rem; }
+  header { padding: 1.5rem 1rem; }
+  header h1 { font-size: 1.5rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .tabs { gap: 0.3rem; }
+  .tab-btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+  #network-graph { height: 400px; }
+  .connection-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔗 Social Capital Assessment Tool</h1>
+  <p>Map your social network, understand your relationships, and discover opportunities for growth across all domains of life.</p>
+</header>
+
+<div class="app-container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('contacts')">👥 Contacts</button>
+    <button class="tab-btn" onclick="switchTab('connections')">🔗 Connections</button>
+    <button class="tab-btn" onclick="switchTab('graph')">📊 Network Graph</button>
+    <button class="tab-btn" onclick="switchTab('metrics')">📈 Metrics & Insights</button>
+    <button class="tab-btn" onclick="switchTab('reflection')">💭 Reflection</button>
+    <button class="tab-btn" onclick="switchTab('data')">💾 Data</button>
+  </div>
+
+  <!-- TAB 1: Contacts -->
+  <div id="tab-contacts" class="tab-content active">
+    <div class="card">
+      <h2>➕ Add a Contact</h2>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Add people from different areas of your life. Consider family, coworkers, classmates, mentors, community members, and hobby groups.
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Name *</label>
+          <input type="text" id="contact-name" placeholder="e.g., John Smith" maxlength="50">
+        </div>
+        <div class="form-group">
+          <label>Domain *</label>
+          <select id="contact-domain">
+            <option value="family">Family / Friends</option>
+            <option value="work">Work / Professional</option>
+            <option value="education">Education / Alumni</option>
+            <option value="community">Community / Volunteering</option>
+            <option value="hobbies">Hobbies / Recreation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tie Strength (1-5) *</label>
+          <select id="contact-strength">
+            <option value="1">1 – Very Weak (rarely interact)</option>
+            <option value="2">2 – Weak</option>
+            <option value="3" selected>3 – Moderate</option>
+            <option value="4">4 – Strong</option>
+            <option value="5">5 – Very Strong (daily contact)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Valence *</label>
+          <select id="contact-valence">
+            <option value="positive">😊 Positive</option>
+            <option value="neutral">😐 Neutral</option>
+            <option value="negative">😟 Negative</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addContact()">➕ Add Contact</button>
+    </div>
+
+    <div class="card">
+      <h2>📋 Your Contacts (<span id="contact-count">0</span>)</h2>
+      <div id="contact-list" class="contact-list">
+        <div class="empty-state">
+          <div class="icon">👥</div>
+          <p>No contacts yet. Add people from your network above!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Connections -->
+  <div id="tab-connections" class="tab-content">
+    <div class="card">
+      <h2>🔗 Define Connections</h2>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Specify which of your contacts know each other. This builds the network structure and reveals clusters, bridges, and structural holes.
+      </p>
+      <div class="connection-grid">
+        <div class="form-group">
+          <label>Person A</label>
+          <select id="conn-a"></select>
+        </div>
+        <span style="font-size:1.5rem; align-self:end; padding-bottom:0.5rem;">↔</span>
+        <div class="form-group">
+          <label>Person B</label>
+          <select id="conn-b"></select>
+        </div>
+        <button class="btn btn-primary" style="align-self:end;" onclick="addConnection()">Link</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧩 Existing Connections (<span id="conn-count">0</span>)</h2>
+      <div id="connection-list">
+        <div class="empty-state">
+          <div class="icon">🔗</div>
+          <p>No connections defined yet. Link contacts who know each other!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Network Graph -->
+  <div id="tab-graph" class="tab-content">
+    <div class="card">
+      <h2>📊 Interactive Network Graph</h2>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Drag nodes to rearrange. Node size = tie strength. Color = domain. Hover for details.
+      </p>
+      <div id="network-graph"></div>
+      <div style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap; font-size:0.8rem;">
+        <span><span style="color:#e91e63;">●</span> Family/Friends</span>
+        <span><span style="color:#1565c0;">●</span> Work/Professional</span>
+        <span><span style="color:#6a1b9a;">●</span> Education/Alumni</span>
+        <span><span style="color:#2e7d32;">●</span> Community/Volunteering</span>
+        <span><span style="color:#e65100;">●</span> Hobbies/Recreation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Metrics -->
+  <div id="tab-metrics" class="tab-content">
+    <div class="card">
+      <h2>📈 Network Metrics</h2>
+      <div class="metrics-grid" id="metrics-grid">
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="icon">📈</div>
+          <p>Add contacts and connections to see your network metrics.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎯 Domain Composition</h2>
+      <div id="domain-composition">
+        <div class="empty-state">
+          <p>Add contacts to see domain breakdown.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💡 Network Insights</h2>
+      <ul class="insights-list" id="insights-list">
+        <li class="insight-info">Add at least 3 contacts and some connections to generate insights.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 5: Reflection -->
+  <div id="tab-reflection" class="tab-content">
+    <div class="card">
+      <h2>💭 Reflection Questions</h2>
+      <p style="color:var(--text-light); margin-bottom:1.5rem; font-size:0.9rem;">
+        Use these questions to think critically about your network structure and social capital.
+      </p>
+      <ul class="reflection-list">
+        <li>Who are your strongest ties? Are they concentrated in one domain, or spread across several?</li>
+        <li>Are there any "bridge" contacts who connect different parts of your network? How might they open up new opportunities?</li>
+        <li>Which contacts could you strengthen (move from weak to moderate ties) to diversify your access to information and resources?</li>
+        <li>Do you have contacts in positions of influence or authority? How might you leverage those ties for career advancement?</li>
+        <li>Are there any negative-valence ties draining your energy? What strategies could reduce their impact?</li>
+        <li>What domains are underrepresented in your network? How could expanding into those areas create new value?</li>
+        <li>If you removed your strongest tie, how fragmented would your network become? What does that say about concentration risk?</li>
+        <li>How does the density of your network compare to what you'd expect? Is it too closed (echo chamber) or too open (limited trust)?</li>
+        <li>Which contacts provide emotional support vs. instrumental resources (information, referrals)? Is there balance?</li>
+        <li>Based on your analysis, what are 2-3 concrete actions you could take in the next month to improve your social capital?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 6: Data -->
+  <div id="tab-data" class="tab-content">
+    <div class="card">
+      <h2>💾 Data Management</h2>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Your data is saved in your browser's local storage automatically. Use these options to export or import your network data.
+      </p>
+      <div class="data-actions">
+        <button class="btn btn-primary" onclick="exportData()">📥 Export JSON</button>
+        <button class="btn btn-outline" onclick="document.getElementById('import-file').click()">📤 Import JSON</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-outline" onclick="exportCSV()">📊 Export CSV</button>
+        <button class="btn btn-danger" onclick="showClearConfirm()">🗑️ Clear All Data</button>
+      </div>
+      <div style="margin-top:1.5rem; padding:1rem; background:#e3f2fd; border-radius:8px; font-size:0.85rem;">
+        <strong>ℹ️ Privacy Note:</strong> All data is stored locally in your browser. Nothing is sent to any server. Clearing browser data will remove your saved network.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Sample Data</h2>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Load sample data to explore the tool's features before entering your own network.
+      </p>
+      <button class="btn btn-accent" onclick="loadSampleData()">🎲 Load Sample Network</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3>⚠️ Clear All Data?</h3>
+    <p>This will permanently delete all your contacts and connections. This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="clearAllData()">Yes, Delete Everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Contact Modal -->
+<div class="modal-overlay" id="delete-contact-modal">
+  <div class="modal">
+    <h3>🗑️ Remove Contact?</h3>
+    <p id="delete-contact-msg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="hideDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteContact()">Remove</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== STATE ====================
+let contacts = [];
+let connections = [];
+let deleteTargetId = null;
+
+const DOMAIN_COLORS = {
+  family: '#e91e63',
+  work: '#1565c0',
+  education: '#6a1b9a',
+  community: '#2e7d32',
+  hobbies: '#e65100'
+};
+
+const DOMAIN_LABELS = {
+  family: 'Family/Friends',
+  work: 'Work/Professional',
+  education: 'Education/Alumni',
+  community: 'Community/Volunteering',
+  hobbies: 'Hobbies/Recreation'
+};
+
+// ==================== INIT ====================
+function init() {
+  loadFromStorage();
+  renderContacts();
+  updateConnectionDropdowns();
+  renderConnections();
+}
+
+// ==================== TABS ====================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  if (tab === 'graph') renderGraph();
+  if (tab === 'metrics') renderMetrics();
+}
+
+// ==================== CONTACTS ====================
+function addContact() {
+  const name = document.getElementById('contact-name').value.trim();
+  const domain = document.getElementById('contact-domain').value;
+  const strength = parseInt(document.getElementById('contact-strength').value);
+  const valence = document.getElementById('contact-valence').value;
+
+  if (!name) { alert('Please enter a contact name.'); return; }
+  if (contacts.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    alert('A contact with this name already exists.'); return;
+  }
+
+  contacts.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name, domain, strength, valence
+  });
+
+  document.getElementById('contact-name').value = '';
+  saveToStorage();
+  renderContacts();
+  updateConnectionDropdowns();
+}
+
+function renderContacts() {
+  const list = document.getElementById('contact-list');
+  document.getElementById('contact-count').textContent = contacts.length;
+
+  if (contacts.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>No contacts yet. Add people from your network above!</p></div>';
+    return;
+  }
+
+  list.innerHTML = contacts.map(c => `
+    <div class="contact-item">
+      <div class="contact-info">
+        <strong>${escHtml(c.name)}</strong>
+        <span class="domain-badge domain-${c.domain}">${DOMAIN_LABELS[c.domain]}</span>
+        <span class="strength-badge strength-${c.strength}">Strength: ${c.strength}/5</span>
+        <span class="valence-badge valence-${c.valence}">${c.valence}</span>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="requestDeleteContact('${c.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function requestDeleteContact(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  deleteTargetId = id;
+  document.getElementById('delete-contact-msg').textContent =
+    `Remove "${c.name}" and all their connections? This cannot be undone.`;
+  document.getElementById('delete-contact-modal').classList.add('active');
+}
+
+function hideDeleteModal() {
+  document.getElementById('delete-contact-modal').classList.remove('active');
+  deleteTargetId = null;
+}
+
+function confirmDeleteContact() {
+  if (!deleteTargetId) return;
+  connections = connections.filter(cn => cn.a !== deleteTargetId && cn.b !== deleteTargetId);
+  contacts = contacts.filter(c => c.id !== deleteTargetId);
+  hideDeleteModal();
+  saveToStorage();
+  renderContacts();
+  updateConnectionDropdowns();
+  renderConnections();
+}
+
+// ==================== CONNECTIONS ====================
+function updateConnectionDropdowns() {
+  const optionsHtml = contacts.map(c =>
+    `<option value="${c.id}">${escHtml(c.name)} (${DOMAIN_LABELS[c.domain]})</option>`
+  ).join('');
+  document.getElementById('conn-a').innerHTML = optionsHtml || '<option>No contacts</option>';
+  document.getElementById('conn-b').innerHTML = optionsHtml || '<option>No contacts</option>';
+}
+
+function addConnection() {
+  const a = document.getElementById('conn-a').value;
+  const b = document.getElementById('conn-b').value;
+
+  if (!a || !b) { alert('Please add at least 2 contacts first.'); return; }
+  if (a === b) { alert('Cannot connect a person to themselves.'); return; }
+  if (connections.some(cn => (cn.a === a && cn.b === b) || (cn.a === b && cn.b === a))) {
+    alert('This connection already exists.'); return;
+  }
+
+  connections.push({ a, b });
+  saveToStorage();
+  renderConnections();
+}
+
+function renderConnections() {
+  const list = document.getElementById('connection-list');
+  document.getElementById('conn-count').textContent = connections.length;
+
+  if (connections.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">🔗</div><p>No connections defined yet.</p></div>';
+    return;
+  }
+
+  list.innerHTML = connections.map((cn, i) => {
+    const a = contacts.find(c => c.id === cn.a);
+    const b = contacts.find(c => c.id === cn.b);
+    if (!a || !b) return '';
+    return `<div class="connection-item">
+      <span><strong>${escHtml(a.name)}</strong></span>
+      <span>↔</span>
+      <span><strong>${escHtml(b.name)}</strong></span>
+      <button class="btn btn-danger btn-sm" onclick="removeConnection(${i})" style="margin-left:auto;">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function removeConnection(idx) {
+  connections.splice(idx, 1);
+  saveToStorage();
+  renderConnections();
+}
+
+// ==================== GRAPH ====================
+function renderGraph() {
+  const container = document.getElementById('network-graph');
+  container.innerHTML = '';
+
+  if (contacts.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="padding-top:150px;"><div class="icon">📊</div><p>Add contacts to visualize your network.</p></div>';
+    return;
+  }
+
+  const width = container.clientWidth;
+  const height = container.clientHeight || 600;
+
+  const svg = d3.select(container).append('svg')
+    .attr('width', width).attr('height', height);
+
+  const nodes = contacts.map(c => ({
+    id: c.id, name: c.name, domain: c.domain,
+    strength: c.strength, valence: c.valence,
+    radius: 8 + c.strength * 4
+  }));
+
+  const links = connections
+    .filter(cn => contacts.some(c => c.id === cn.a) && contacts.some(c => c.id === cn.b))
+    .map(cn => ({ source: cn.a, target: cn.b }));
+
+  const simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id).distance(120))
+    .force('charge', d3.forceManyBody().strength(-300))
+    .force('center', d3.forceCenter(width / 2, height / 2))
+    .force('collision', d3.forceCollide().radius(d => d.radius + 10));
+
+  const link = svg.append('g')
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('stroke', '#bdbdbd')
+    .attr('stroke-width', 2)
+    .attr('stroke-opacity', 0.6);
+
+  const node = svg.append('g')
+    .selectAll('circle')
+    .data(nodes)
+    .join('circle')
+    .attr('r', d => d.radius)
+    .attr('fill', d => DOMAIN_COLORS[d.domain])
+    .attr('stroke', d => {
+      if (d.valence === 'negative') return '#c62828';
+      if (d.valence === 'positive') return '#2e7d32';
+      return '#9e9e9e';
+    })
+    .attr('stroke-width', 3)
+    .style('cursor', 'grab')
+    .call(d3.drag()
+      .on('start', (event, d) => { if (!event.active) simulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+      .on('end', (event, d) => { if (!event.active) simulation.alphaTarget(0); d.fx = null; d.fy = null; })
+    );
+
+  const label = svg.append('g')
+    .selectAll('text')
+    .data(nodes)
+    .join('text')
+    .attr('class', 'node-label')
+    .attr('dy', d => d.radius + 14)
+    .text(d => d.name);
+
+  // Tooltip
+  const tooltip = d3.select(container).append('div').attr('class', 'tooltip').style('display', 'none');
+
+  node.on('mouseover', (event, d) => {
+    const connCount = connections.filter(cn => cn.a === d.id || cn.b === d.id).length;
+    tooltip.style('display', 'block')
+      .html(`<strong>${escHtml(d.name)}</strong><br>
+        Domain: ${DOMAIN_LABELS[d.domain]}<br>
+        Strength: ${d.strength}/5<br>
+        Valence: ${d.valence}<br>
+        Connections: ${connCount}`);
+  })
+  .on('mousemove', (event) => {
+    const rect = container.getBoundingClientRect();
+    tooltip.style('left', (event.clientX - rect.left + 15) + 'px')
+      .style('top', (event.clientY - rect.top - 10) + 'px');
+  })
+  .on('mouseout', () => tooltip.style('display', 'none'));
+
+  simulation.on('tick', () => {
+    link.attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+    node.attr('cx', d => d.x = Math.max(d.radius, Math.min(width - d.radius, d.x)))
+      .attr('cy', d => d.y = Math.max(d.radius, Math.min(height - d.radius, d.y)));
+    label.attr('x', d => d.x).attr('y', d => d.y);
+  });
+}
+
+// ==================== METRICS ====================
+function renderMetrics() {
+  if (contacts.length === 0) return;
+
+  const n = contacts.length;
+  const maxEdges = n * (n - 1) / 2;
+  const density = maxEdges > 0 ? (connections.length / maxEdges) : 0;
+
+  // Degree centrality
+  const degrees = {};
+  contacts.forEach(c => degrees[c.id] = 0);
+  connections.forEach(cn => { degrees[cn.a] = (degrees[cn.a] || 0) + 1; degrees[cn.b] = (degrees[cn.b] || 0) + 1; });
+
+  const maxDegree = Math.max(...Object.values(degrees), 0);
+  const centralContacts = contacts.filter(c => degrees[c.id] === maxDegree && maxDegree > 0);
+  const isolates = contacts.filter(c => degrees[c.id] === 0);
+
+  // Average strength
+  const avgStrength = contacts.reduce((s, c) => s + c.strength, 0) / n;
+
+  // Valence distribution
+  const valCounts = { positive: 0, neutral: 0, negative: 0 };
+  contacts.forEach(c => valCounts[c.valence]++);
+
+  // Domain counts
+  const domainCounts = {};
+  contacts.forEach(c => domainCounts[c.domain] = (domainCounts[c.domain] || 0) + 1);
+  const domainCount = Object.keys(domainCounts).length;
+
+  // Render metrics cards
+  document.getElementById('metrics-grid').innerHTML = `
+    <div class="metric-card"><div class="metric-value">${n}</div><div class="metric-label">Network Size</div><div class="metric-desc">Total contacts</div></div>
+    <div class="metric-card"><div class="metric-value">${connections.length}</div><div class="metric-label">Connections</div><div class="metric-desc">Known ties between contacts</div></div>
+    <div class="metric-card"><div class="metric-value">${(density * 100).toFixed(1)}%</div><div class="metric-label">Density</div><div class="metric-desc">Actual vs. possible ties</div></div>
+    <div class="metric-card"><div class="metric-value">${avgStrength.toFixed(1)}</div><div class="metric-label">Avg Tie Strength</div><div class="metric-desc">1=weak, 5=strong</div></div>
+    <div class="metric-card"><div class="metric-value">${domainCount}</div><div class="metric-label">Domains</div><div class="metric-desc">Life areas represented</div></div>
+    <div class="metric-card"><div class="metric-value">${isolates.length}</div><div class="metric-label">Isolates</div><div class="metric-desc">Contacts with no links</div></div>
+  `;
+
+  // Domain composition bar
+  const domComp = document.getElementById('domain-composition');
+  if (n > 0) {
+    let barHtml = '<div class="domain-bar">';
+    for (const [dom, count] of Object.entries(domainCounts)) {
+      const pct = (count / n * 100).toFixed(0);
+      barHtml += `<div class="domain-bar-segment" style="flex:${count}; background:${DOMAIN_COLORS[dom]};" title="${DOMAIN_LABELS[dom]}: ${count} (${pct}%)">${pct}%</div>`;
+    }
+    barHtml += '</div>';
+    barHtml += '<div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.8rem;margin-top:0.5rem;">';
+    for (const [dom, count] of Object.entries(domainCounts)) {
+      barHtml += `<span><span style="color:${DOMAIN_COLORS[dom]};">●</span> ${DOMAIN_LABELS[dom]}: ${count}</span>`;
+    }
+    barHtml += '</div>';
+    domComp.innerHTML = barHtml;
+  }
+
+  // Insights
+  const insights = [];
+  if (centralContacts.length > 0) {
+    insights.push({ type: 'info', text: `Most connected: ${centralContacts.map(c => c.name).join(', ')} (${maxDegree} connections each)` });
+  }
+  if (density < 0.3 && n > 3) {
+    insights.push({ type: 'info', text: `Your network has low density (${(density*100).toFixed(0)}%), suggesting structural holes that may provide access to diverse information.` });
+  }
+  if (density > 0.7 && n > 3) {
+    insights.push({ type: 'warn', text: `High density (${(density*100).toFixed(0)}%) suggests a tightly-knit network. This builds trust but may limit exposure to new ideas.` });
+  }
+  if (domainCount === 1) {
+    insights.push({ type: 'warn', text: `All contacts are in one domain. Consider diversifying to access different types of resources and information.` });
+  }
+  if (domainCount >= 4) {
+    insights.push({ type: 'good', text: `Excellent domain diversity (${domainCount} domains)! This gives you access to varied perspectives and resources.` });
+  }
+  if (valCounts.negative > n * 0.3) {
+    insights.push({ type: 'warn', text: `${valCounts.negative} contacts (${(valCounts.negative/n*100).toFixed(0)}%) are negative-valence. Consider strategies to manage these draining relationships.` });
+  }
+  if (valCounts.positive > n * 0.7) {
+    insights.push({ type: 'good', text: `${(valCounts.positive/n*100).toFixed(0)}% of your ties are positive — a strong foundation for social support and collaboration.` });
+  }
+  if (isolates.length > n * 0.4 && n > 3) {
+    insights.push({ type: 'warn', text: `${isolates.length} contacts are isolates (unconnected). Define more connections or consider whether these ties are truly independent.` });
+  }
+  if (avgStrength < 2.5) {
+    insights.push({ type: 'info', text: `Average tie strength is low (${avgStrength.toFixed(1)}). Many weak ties provide information access but less emotional support.` });
+  }
+  if (avgStrength > 4) {
+    insights.push({ type: 'good', text: `Strong average tie strength (${avgStrength.toFixed(1)}) indicates deep, trusting relationships.` });
+  }
+
+  const insightsList = document.getElementById('insights-list');
+  if (insights.length > 0) {
+    insightsList.innerHTML = insights.map(i => `<li class="insight-${i.type}">${i.text}</li>`).join('');
+  } else {
+    insightsList.innerHTML = '<li class="insight-info">Add more contacts and connections for deeper insights.</li>';
+  }
+}
+
+// ==================== DATA MANAGEMENT ====================
+function saveToStorage() {
+  localStorage.setItem('socialCapital_contacts', JSON.stringify(contacts));
+  localStorage.setItem('socialCapital_connections', JSON.stringify(connections));
+}
+
+function loadFromStorage() {
+  try {
+    contacts = JSON.parse(localStorage.getItem('socialCapital_contacts') || '[]');
+    connections = JSON.parse(localStorage.getItem('socialCapital_connections') || '[]');
+  } catch (e) { contacts = []; connections = []; }
+}
+
+function exportData() {
+  const data = JSON.stringify({ contacts, connections, exportedAt: new Date().toISOString() }, null, 2);
+  downloadFile(data, 'social-capital-network.json', 'application/json');
+}
+
+function exportCSV() {
+  let csv = 'Name,Domain,Tie Strength,Valence,Connections\n';
+  contacts.forEach(c => {
+    const connCount = connections.filter(cn => cn.a === c.id || cn.b === c.id).length;
+    csv += `"${c.name}","${DOMAIN_LABELS[c.domain]}",${c.strength},${c.valence},${connCount}\n`;
+  });
+  csv += '\n\nConnections\nPerson A,Person B\n';
+  connections.forEach(cn => {
+    const a = contacts.find(c => c.id === cn.a);
+    const b = contacts.find(c => c.id === cn.b);
+    if (a && b) csv += `"${a.name}","${b.name}"\n`;
+  });
+  downloadFile(csv, 'social-capital-network.csv', 'text/csv');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.contacts || !Array.isArray(data.contacts)) throw new Error('Invalid format');
+      contacts = data.contacts;
+      connections = data.connections || [];
+      saveToStorage();
+      renderContacts();
+      updateConnectionDropdowns();
+      renderConnections();
+      alert('Data imported successfully! ' + contacts.length + ' contacts loaded.');
+    } catch (err) {
+      alert('Error importing file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function showClearConfirm() {
+  document.getElementById('confirm-modal').classList.add('active');
+}
+
+function hideModal() {
+  document.getElementById('confirm-modal').classList.remove('active');
+}
+
+function clearAllData() {
+  contacts = [];
+  connections = [];
+  saveToStorage();
+  renderContacts();
+  updateConnectionDropdowns();
+  renderConnections();
+  hideModal();
+}
+
+function loadSampleData() {
+  if (contacts.length > 0 && !confirm('This will replace your current data. Continue?')) return;
+
+  contacts = [
+    { id: 's1', name: 'Sarah (Sister)', domain: 'family', strength: 5, valence: 'positive' },
+    { id: 's2', name: 'Mike (Dad)', domain: 'family', strength: 4, valence: 'positive' },
+    { id: 's3', name: 'Alex (Best Friend)', domain: 'family', strength: 5, valence: 'positive' },
+    { id: 's4', name: 'Dr. Johnson (Boss)', domain: 'work', strength: 4, valence: 'neutral' },
+    { id: 's5', name: 'Priya (Colleague)', domain: 'work', strength: 3, valence: 'positive' },
+    { id: 's6', name: 'Tom (Colleague)', domain: 'work', strength: 2, valence: 'negative' },
+    { id: 's7', name: 'Prof. Chen (Mentor)', domain: 'education', strength: 3, valence: 'positive' },
+    { id: 's8', name: 'Lisa (Study Group)', domain: 'education', strength: 3, valence: 'positive' },
+    { id: 's9', name: 'David (Alumni)', domain: 'education', strength: 2, valence: 'neutral' },
+    { id: 's10', name: 'Maria (Volunteer Lead)', domain: 'community', strength: 3, valence: 'positive' },
+    { id: 's11', name: 'James (Book Club)', domain: 'hobbies', strength: 2, valence: 'positive' },
+    { id: 's12', name: 'Nina (Running Group)', domain: 'hobbies', strength: 3, valence: 'positive' },
+  ];
+
+  connections = [
+    { a: 's1', b: 's2' }, { a: 's1', b: 's3' }, { a: 's2', b: 's3' },
+    { a: 's4', b: 's5' }, { a: 's4', b: 's6' }, { a: 's5', b: 's6' },
+    { a: 's7', b: 's8' }, { a: 's8', b: 's9' },
+    { a: 's3', b: 's5' }, // bridge: friend knows colleague
+    { a: 's7', b: 's4' }, // bridge: mentor knows boss
+    { a: 's10', b: 's12' },
+    { a: 's11', b: 's12' },
+  ];
+
+  saveToStorage();
+  renderContacts();
+  updateConnectionDropdowns();
+  renderConnections();
+  alert('Sample network loaded with 12 contacts and 12 connections!');
+}
+
+// ==================== UTILITIES ====================
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Keyboard shortcut: Enter to add contact
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && document.activeElement.id === 'contact-name') {
+    addContact();
+  }
+});
+
+// Init on load
+init();
+</script>
+</body>
+</html>
