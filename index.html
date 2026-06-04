@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Social Capital Assessment Tool</title>
+<title>Personal Network Management Tool</title>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
 :root {
@@ -369,6 +369,76 @@ header p { opacity: 0.9; max-width: 700px; margin: 0 auto; font-size: 0.95rem; }
   margin-top: 1rem;
 }
 
+/* Analysis section */
+.analysis-section { margin-bottom: 1.5rem; }
+.analysis-section h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.analysis-item {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+  background: #fafafa;
+}
+
+.analysis-item.highlight-hole {
+  border-left: 4px solid #ff6f00;
+  background: #fff8e1;
+}
+
+.analysis-item.highlight-weak {
+  border-left: 4px solid #1565c0;
+  background: #e3f2fd;
+}
+
+.analysis-item.highlight-philo {
+  border-left: 4px solid #e91e63;
+  background: #fce4ec;
+}
+
+.analysis-item strong { display: block; margin-bottom: 0.3rem; }
+.analysis-item .desc { font-size: 0.85rem; color: var(--text-light); }
+.analysis-item .action { font-size: 0.8rem; color: var(--primary); font-style: italic; margin-top: 0.4rem; }
+
+.analysis-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.analysis-stat {
+  background: linear-gradient(135deg, #ede7f6, #ffffff);
+  border: 1px solid #d1c4e9;
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  text-align: center;
+}
+
+.analysis-stat .value { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+.analysis-stat .label { font-size: 0.8rem; color: var(--text-light); margin-top: 0.2rem; }
+
+.betweenness-bar {
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  margin-top: 0.4rem;
+  overflow: hidden;
+}
+
+.betweenness-bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
 @media (max-width: 768px) {
   .app-container { padding: 1rem; }
   header { padding: 1.5rem 1rem; }
@@ -384,14 +454,15 @@ header p { opacity: 0.9; max-width: 700px; margin: 0 auto; font-size: 0.95rem; }
 <body>
 
 <header>
-  <h1>🔗 Social Capital Assessment Tool</h1>
-  <p>Map your social network, understand your relationships, and discover opportunities for growth across all domains of life.</p>
+  <h1>🔗 Personal Network Management Tool</h1>
+  <p>Map your social network, identify structural holes, leverage weak ties, and discover your Philos — the strong reciprocal bonds that drive trust and influence.</p>
 </header>
 
 <div class="app-container">
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('contacts')">👥 Contacts</button>
     <button class="tab-btn" onclick="switchTab('connections')">🔗 Connections</button>
+    <button class="tab-btn" onclick="switchTab('analysis')">🔬 Analysis</button>
     <button class="tab-btn" onclick="switchTab('graph')">📊 Network Graph</button>
     <button class="tab-btn" onclick="switchTab('metrics')">📈 Metrics & Insights</button>
     <button class="tab-btn" onclick="switchTab('reflection')">💭 Reflection</button>
@@ -485,12 +556,67 @@ header p { opacity: 0.9; max-width: 700px; margin: 0 auto; font-size: 0.95rem; }
     </div>
   </div>
 
+  <!-- TAB: Analysis -->
+  <div id="tab-analysis" class="tab-content">
+    <div class="card">
+      <h2>🔬 Network Analysis</h2>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Deep analysis of your network's structure — identifying strategic opportunities, strong bonds, and information bridges.
+      </p>
+      <div class="analysis-summary" id="analysis-summary">
+        <div class="empty-state" style="grid-column:1/-1;">
+          <p>Add contacts and connections to run analysis.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🕳️ Structural Holes</h3>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        <strong>Structural holes</strong> are gaps between unconnected clusters in your network. Contacts who bridge these gaps give you access to non-redundant information and brokerage opportunities (Burt, 1992).
+      </p>
+      <div id="structural-holes-list">
+        <div class="empty-state"><p>Need at least 4 contacts with connections to detect structural holes.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🌉 Weak Ties (Granovetter)</h3>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        <strong>Weak ties</strong> (strength 1-2) often serve as bridges between otherwise disconnected groups. They provide access to novel information and opportunities that strong ties cannot (Granovetter, 1973).
+      </p>
+      <div id="weak-ties-list">
+        <div class="empty-state"><p>No weak ties found. Add contacts with strength 1-2.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💜 Philos (Strong Reciprocal Bonds)</h3>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        <strong>Philos</strong> are your closest, most trusted relationships — characterized by high tie strength (4-5), positive valence, AND mutual connections (network closure). These are the people who form your inner circle of trust and provide deep support, honest feedback, and reliable collaboration.
+      </p>
+      <div id="philos-list">
+        <div class="empty-state"><p>No Philos detected yet. Need strong (4-5), positive ties with shared connections.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📊 Betweenness Centrality</h3>
+      <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
+        Contacts with high <strong>betweenness centrality</strong> sit on the shortest paths between others — they control information flow and act as gatekeepers or brokers.
+      </p>
+      <div id="betweenness-list">
+        <div class="empty-state"><p>Need connections to calculate betweenness.</p></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB 3: Network Graph -->
   <div id="tab-graph" class="tab-content">
     <div class="card">
       <h2>📊 Interactive Network Graph</h2>
       <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.85rem;">
-        Drag nodes to rearrange. Node size = tie strength. Color = domain. Hover for details.
+        Drag nodes to rearrange. Node size = tie strength. Color = domain. Border: green=positive, red=negative. Dashed lines = structural holes (potential bridges). Hover for details.
       </p>
       <div id="network-graph"></div>
       <div style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap; font-size:0.8rem;">
@@ -646,6 +772,7 @@ function switchTab(tab) {
 
   if (tab === 'graph') renderGraph();
   if (tab === 'metrics') renderMetrics();
+  if (tab === 'analysis') renderAnalysis();
 }
 
 // ==================== CONTACTS ====================
@@ -1069,6 +1196,305 @@ function loadSampleData() {
   updateConnectionDropdowns();
   renderConnections();
   alert('Sample network loaded with 12 contacts and 12 connections!');
+}
+
+// ==================== ANALYSIS ====================
+function renderAnalysis() {
+  if (contacts.length < 2) return;
+
+  const degrees = {};
+  contacts.forEach(c => degrees[c.id] = 0);
+  connections.forEach(cn => { degrees[cn.a] = (degrees[cn.a] || 0) + 1; degrees[cn.b] = (degrees[cn.b] || 0) + 1; });
+
+  // Get neighbors for each node
+  function getNeighbors(nodeId) {
+    const neighbors = new Set();
+    connections.forEach(cn => {
+      if (cn.a === nodeId) neighbors.add(cn.b);
+      if (cn.b === nodeId) neighbors.add(cn.a);
+    });
+    return neighbors;
+  }
+
+  // --- STRUCTURAL HOLES ---
+  // Find pairs of clusters with no direct connections (contacts in different domains with no link)
+  // Use Burt's constraint measure: a node has structural hole advantage if its neighbors are not connected to each other
+  function calcConstraint(nodeId) {
+    const neighbors = getNeighbors(nodeId);
+    if (neighbors.size <= 1) return 1; // fully constrained
+    let totalConnections = 0;
+    let possibleConnections = neighbors.size * (neighbors.size - 1) / 2;
+    const neighborArr = [...neighbors];
+    for (let i = 0; i < neighborArr.length; i++) {
+      for (let j = i + 1; j < neighborArr.length; j++) {
+        if (connections.some(cn =>
+          (cn.a === neighborArr[i] && cn.b === neighborArr[j]) ||
+          (cn.a === neighborArr[j] && cn.b === neighborArr[i])
+        )) totalConnections++;
+      }
+    }
+    return possibleConnections > 0 ? totalConnections / possibleConnections : 1;
+  }
+
+  // Identify bridge contacts (low constraint = they span structural holes)
+  const constraintScores = contacts.map(c => ({
+    ...c,
+    constraint: calcConstraint(c.id),
+    degree: degrees[c.id],
+    neighbors: getNeighbors(c.id)
+  })).filter(c => c.degree >= 2);
+
+  const structuralHoleBridgers = constraintScores
+    .filter(c => c.constraint < 0.5)
+    .sort((a, b) => a.constraint - b.constraint);
+
+  // Detect disconnected cluster pairs
+  const clusters = findClusters();
+  const holeGaps = [];
+  for (let i = 0; i < clusters.length; i++) {
+    for (let j = i + 1; j < clusters.length; j++) {
+      // Check if there's any cross-cluster connection
+      let hasBridge = false;
+      for (const cn of connections) {
+        if ((clusters[i].has(cn.a) && clusters[j].has(cn.b)) ||
+            (clusters[i].has(cn.b) && clusters[j].has(cn.a))) {
+          hasBridge = true; break;
+        }
+      }
+      if (!hasBridge && clusters[i].size >= 2 && clusters[j].size >= 2) {
+        holeGaps.push({
+          clusterA: [...clusters[i]].map(id => contacts.find(c => c.id === id)?.name).filter(Boolean),
+          clusterB: [...clusters[j]].map(id => contacts.find(c => c.id === id)?.name).filter(Boolean)
+        });
+      }
+    }
+  }
+
+  const holesHtml = document.getElementById('structural-holes-list');
+  let holesContent = '';
+
+  if (structuralHoleBridgers.length > 0) {
+    holesContent += '<p style="font-size:0.85rem;margin-bottom:0.8rem;"><strong>🌟 Bridge Contacts</strong> — These people span structural holes (low network constraint):</p>';
+    structuralHoleBridgers.forEach(c => {
+      const neighborNames = [...c.neighbors].map(id => contacts.find(x => x.id === id)?.name).filter(Boolean);
+      holesContent += `<div class="analysis-item highlight-hole">
+        <strong>${escHtml(c.name)} — Constraint: ${(c.constraint * 100).toFixed(0)}%</strong>
+        <div class="desc">Connects: ${neighborNames.join(', ')}</div>
+        <div class="action">💡 This contact bridges otherwise disconnected groups — a key source of non-redundant information and brokerage power.</div>
+      </div>`;
+    });
+  }
+
+  if (holeGaps.length > 0) {
+    holesContent += '<p style="font-size:0.85rem;margin:1rem 0 0.8rem;"><strong>🕳️ Unconnected Clusters</strong> — These groups have no links between them:</p>';
+    holeGaps.forEach(gap => {
+      holesContent += `<div class="analysis-item highlight-hole">
+        <strong>Gap between clusters</strong>
+        <div class="desc">Cluster 1: ${gap.clusterA.slice(0, 4).join(', ')}${gap.clusterA.length > 4 ? '...' : ''}<br>
+        Cluster 2: ${gap.clusterB.slice(0, 4).join(', ')}${gap.clusterB.length > 4 ? '...' : ''}</div>
+        <div class="action">💡 Consider who might bridge these groups — introducing contacts across this gap could unlock new opportunities.</div>
+      </div>`;
+    });
+  }
+
+  if (!holesContent) {
+    holesContent = '<div class="analysis-item"><strong>No significant structural holes detected.</strong><div class="desc">Your network is well-connected, or you need more contacts/connections to reveal gaps.</div></div>';
+  }
+  holesHtml.innerHTML = holesContent;
+
+  // --- WEAK TIES ---
+  const weakTies = contacts.filter(c => c.strength <= 2 && degrees[c.id] >= 1);
+  const weakTiesHtml = document.getElementById('weak-ties-list');
+
+  if (weakTies.length > 0) {
+    let wtContent = '';
+    weakTies.forEach(c => {
+      const neighbors = getNeighbors(c.id);
+      const neighborDomains = new Set([...neighbors].map(id => contacts.find(x => x.id === id)?.domain).filter(Boolean));
+      const ownDomain = c.domain;
+      const crossDomain = [...neighborDomains].filter(d => d !== ownDomain).length > 0;
+
+      wtContent += `<div class="analysis-item highlight-weak">
+        <strong>${escHtml(c.name)} — Strength: ${c.strength}/5, Domain: ${DOMAIN_LABELS[c.domain]}</strong>
+        <div class="desc">${crossDomain ? '🌐 Cross-domain bridge tie — connects to people in different life areas' : 'Same-domain weak tie'} | Connected to ${neighbors.size} contact(s)</div>
+        <div class="action">💡 ${crossDomain ? 'High-value weak tie! This person likely provides access to information and opportunities outside your usual circles.' : 'Consider whether strengthening this tie or using it as an information bridge would be strategic.'}</div>
+      </div>`;
+    });
+    weakTiesHtml.innerHTML = wtContent;
+  } else {
+    weakTiesHtml.innerHTML = '<div class="analysis-item"><strong>No weak ties with connections found.</strong><div class="desc">Add contacts with strength 1-2 who are connected to others to see weak tie analysis.</div></div>';
+  }
+
+  // --- PHILOS ---
+  // Philos = strong ties (4-5), positive valence, with high closure (their neighbors are also connected)
+  const philoCandidates = contacts.filter(c => c.strength >= 4 && c.valence === 'positive' && degrees[c.id] >= 1);
+  const philos = [];
+
+  philoCandidates.forEach(c => {
+    const myNeighbors = getNeighbors(c.id);
+    if (myNeighbors.size === 0) return;
+
+    // Calculate closure: how many of my other contacts also know this person's contacts?
+    let sharedConnections = 0;
+    let possibleShared = 0;
+    const myOtherNeighbors = [...myNeighbors];
+
+    for (let i = 0; i < myOtherNeighbors.length; i++) {
+      for (let j = i + 1; j < myOtherNeighbors.length; j++) {
+        possibleShared++;
+        if (connections.some(cn =>
+          (cn.a === myOtherNeighbors[i] && cn.b === myOtherNeighbors[j]) ||
+          (cn.a === myOtherNeighbors[j] && cn.b === myOtherNeighbors[i])
+        )) sharedConnections++;
+      }
+    }
+
+    const closure = possibleShared > 0 ? sharedConnections / possibleShared : 0;
+
+    // Philo requires: strong tie + positive + some closure (shared friends)
+    if (closure >= 0.3 || (myNeighbors.size >= 2 && sharedConnections >= 1)) {
+      philos.push({ ...c, closure, sharedConnections, neighbors: myNeighbors });
+    }
+  });
+
+  const philosHtml = document.getElementById('philos-list');
+  if (philos.length > 0) {
+    let pContent = '';
+    philos.sort((a, b) => b.closure - a.closure).forEach(c => {
+      const neighborNames = [...c.neighbors].map(id => contacts.find(x => x.id === id)?.name).filter(Boolean);
+      pContent += `<div class="analysis-item highlight-philo">
+        <strong>💜 ${escHtml(c.name)} — Philo Score: ${(c.closure * 100).toFixed(0)}% closure</strong>
+        <div class="desc">Strength: ${c.strength}/5 | Shared connections: ${c.sharedConnections} | Circle: ${neighborNames.slice(0, 5).join(', ')}${neighborNames.length > 5 ? '...' : ''}</div>
+        <div class="action">💡 This is a core trusted relationship. High closure means your inner circle knows and trusts each other — a foundation for collaboration, honest feedback, and mutual support.</div>
+      </div>`;
+    });
+    philosHtml.innerHTML = pContent;
+  } else {
+    philosHtml.innerHTML = '<div class="analysis-item"><strong>No Philos detected yet.</strong><div class="desc">Philos require: tie strength 4-5, positive valence, AND shared connections (mutual friends). Add more connections between your strong ties to reveal your Philos.</div></div>';
+  }
+
+  // --- BETWEENNESS CENTRALITY ---
+  const betweenness = calcBetweenness();
+  const maxBet = Math.max(...Object.values(betweenness), 1);
+  const betList = document.getElementById('betweenness-list');
+
+  const sortedBet = contacts
+    .map(c => ({ ...c, betweenness: betweenness[c.id] || 0 }))
+    .filter(c => c.betweenness > 0)
+    .sort((a, b) => b.betweenness - a.betweenness)
+    .slice(0, 10);
+
+  if (sortedBet.length > 0) {
+    betList.innerHTML = sortedBet.map(c => `
+      <div class="analysis-item">
+        <strong>${escHtml(c.name)} — Betweenness: ${c.betweenness.toFixed(2)}</strong>
+        <div class="betweenness-bar"><div class="fill" style="width:${(c.betweenness / maxBet * 100).toFixed(0)}%"></div></div>
+        <div class="desc">${DOMAIN_LABELS[c.domain]} | Strength: ${c.strength} | ${c.betweenness > maxBet * 0.7 ? '⚡ Key gatekeeper — removing this person would fragment the network' : 'Moderate broker role'}</div>
+      </div>
+    `).join('');
+  } else {
+    betList.innerHTML = '<div class="analysis-item"><strong>No betweenness calculated.</strong><div class="desc">Add more connections between contacts to identify gatekeepers.</div></div>';
+  }
+
+  // --- SUMMARY STATS ---
+  document.getElementById('analysis-summary').innerHTML = `
+    <div class="analysis-stat"><div class="value">${structuralHoleBridgers.length}</div><div class="label">Bridge Contacts</div></div>
+    <div class="analysis-stat"><div class="value">${holeGaps.length}</div><div class="label">Structural Holes</div></div>
+    <div class="analysis-stat"><div class="value">${weakTies.length}</div><div class="label">Weak Ties</div></div>
+    <div class="analysis-stat"><div class="value">${philos.length}</div><div class="label">Philos</div></div>
+    <div class="analysis-stat"><div class="value">${clusters.length}</div><div class="label">Clusters</div></div>
+  `;
+}
+
+// Find connected components (clusters)
+function findClusters() {
+  const visited = new Set();
+  const clusters = [];
+
+  contacts.forEach(c => {
+    if (visited.has(c.id)) return;
+    const cluster = new Set();
+    const queue = [c.id];
+    while (queue.length > 0) {
+      const node = queue.shift();
+      if (visited.has(node)) continue;
+      visited.add(node);
+      cluster.add(node);
+      connections.forEach(cn => {
+        if (cn.a === node && !visited.has(cn.b)) queue.push(cn.b);
+        if (cn.b === node && !visited.has(cn.a)) queue.push(cn.a);
+      });
+    }
+    if (cluster.size > 0) clusters.push(cluster);
+  });
+
+  return clusters;
+}
+
+// Betweenness centrality (Brandes algorithm simplified)
+function calcBetweenness() {
+  const bet = {};
+  contacts.forEach(c => bet[c.id] = 0);
+
+  contacts.forEach(source => {
+    const stack = [];
+    const predecessors = {};
+    const sigma = {};
+    const dist = {};
+    const delta = {};
+
+    contacts.forEach(c => {
+      predecessors[c.id] = [];
+      sigma[c.id] = 0;
+      dist[c.id] = -1;
+      delta[c.id] = 0;
+    });
+
+    sigma[source.id] = 1;
+    dist[source.id] = 0;
+    const queue = [source.id];
+
+    while (queue.length > 0) {
+      const v = queue.shift();
+      stack.push(v);
+      // Get neighbors
+      const neighbors = [];
+      connections.forEach(cn => {
+        if (cn.a === v) neighbors.push(cn.b);
+        if (cn.b === v) neighbors.push(cn.a);
+      });
+
+      neighbors.forEach(w => {
+        if (dist[w] < 0) {
+          queue.push(w);
+          dist[w] = dist[v] + 1;
+        }
+        if (dist[w] === dist[v] + 1) {
+          sigma[w] += sigma[v];
+          predecessors[w].push(v);
+        }
+      });
+    }
+
+    while (stack.length > 0) {
+      const w = stack.pop();
+      predecessors[w].forEach(v => {
+        delta[v] += (sigma[v] / sigma[w]) * (1 + delta[w]);
+      });
+      if (w !== source.id) {
+        bet[w] += delta[w];
+      }
+    }
+  });
+
+  // Normalize
+  const n = contacts.length;
+  if (n > 2) {
+    const norm = (n - 1) * (n - 2);
+    Object.keys(bet).forEach(k => bet[k] /= norm);
+  }
+
+  return bet;
 }
 
 // ==================== UTILITIES ====================
